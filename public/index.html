@@ -1,52 +1,36 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Waste My Time</title>
-<meta name="description" content="Small, strange games for the minutes you have to spare.">
-<meta property="og:title" content="Waste My Time">
-<meta property="og:description" content="Small, strange games for the minutes you have to spare.">
-<meta property="og:image" content="https://wastemytime.fun/real-or-fake/tile.jpg">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%AE%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
+<meta name="description" content="Little games by Kshitij. Start with Find the Killer, a murder mystery in ten clues.">
+<meta property="og:image" content="https://wastemytime.fun/find-the-killer/poster.webp">
+<link rel="icon" href="/clock.svg">
+<link rel="stylesheet" href="/base.css">
 <style>
-:root{--ink:#1d1a17;--muted:#6f6760;--red:#c8352d;--bg:#ffffff;color-scheme:light}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
-  padding:calc(48px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
-header{text-align:center;margin:0 auto 40px;max-width:640px}
-h1{margin:0;font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(40px,9vw,64px);line-height:1;letter-spacing:-.01em}
-header p{margin:12px 0 0;font-size:18px;color:var(--muted)}
-.grid{list-style:none;margin:0 auto;padding:0;max-width:960px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,240px));justify-content:center;gap:32px 26px}
-@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:24px 14px}.grid h2{font-size:16px}.grid p{font-size:13.5px}.new{top:8px;left:8px}}
-.grid a{display:block;color:inherit;text-decoration:none}
-.tile{position:relative;display:block;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#f2ecdf;
-  box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 24px -14px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
-.tile img{display:block;width:100%;height:100%;object-fit:cover}
-.grid a:hover .tile,.grid a:focus-visible .tile{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 18px 30px -14px rgba(0,0,0,.5)}
-.grid a:focus-visible{outline:none}
-.grid a:focus-visible .tile{outline:3px solid var(--red);outline-offset:3px}
-.new{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;font-weight:700;font-size:12px;padding:4px 9px;border-radius:999px}
-.grid h2{margin:12px 2px 2px;font-size:18px;font-weight:700}
-.grid p{margin:0 2px;font-size:14.5px;line-height:1.4;color:var(--muted)}
-footer{margin:64px auto 0;text-align:center;font-size:14px;color:var(--muted)}
-footer a{color:inherit}
-@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+body{text-align:center}
+main{padding:clamp(62px,9vh,100px) 20px 40px}
+h1{font-size:clamp(37px,10vw,72px);margin:0;line-height:1}
+p{font-size:19px;margin:10px 0 42px}
+.gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.tile{position:relative;width:min(560px,100%);border:3px solid #171411;border-radius:19px;transition:transform .22s,box-shadow .22s;box-shadow:0 4px #171411}
+.tile img{display:block;width:100%;aspect-ratio:1.5;border-radius:16px}
+.tile:hover,.tile:focus-visible{transform:translateY(-5px) rotate(-1deg);box-shadow:0 9px #171411}
+.tile:active{transform:translateY(3px);box-shadow:0 1px #171411}
+aside{position:absolute;left:104%;top:24%;font:28px Hand;white-space:nowrap;color:#181716;transform:rotate(7deg)}
+aside svg{display:block;width:110px;transform:translate(-15px,-4px)}
+.time{position:absolute;right:20px;top:16px;font-size:14px;display:flex;align-items:center;gap:7px}
+time{font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:900px){aside{top:107%;left:57%;transform:rotate(-6deg)}aside svg{position:absolute;right:95%;top:-12px;width:70px;transform:scaleY(-1) rotate(-43deg)}.time{font-size:13px;right:14px;top:12px}}
 </style>
-</head>
-<body>
-<header>
-  <h1>Waste My Time</h1>
-  <p>Small, strange games for the minutes you have to spare.</p>
-</header>
-<ul class="grid">
-  <li><a href="/real-or-fake"><span class="tile"><img src="/real-or-fake/tile.jpg" alt="" width="600" height="600"><span class="new">New</span></span><h2>Real or Fake?</h2><p>Stamp 100 strange claims.</p></a></li>
-</ul>
-<footer>Made by <a href="https://kjrlabs.in">KJR Labs</a></footer>
-</body>
+<main>
+<h1><span class="brand">WASTEMYTIME<img src="/clock.svg" alt=".">FUN</span></h1>
+<p>little games by Kshitij</p>
+<div class="gallery">
+<a class="tile" href="/find-the-killer/"><img src="/find-the-killer/poster.webp" alt="Find the Killer"><aside aria-hidden="true">play this!
+<svg viewBox="0 0 110 52" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M95 4 Q85 47 8 36 M26 22 Q17 30 7 36 L27 47"/></svg></aside></a>
+</div>
+</main>
+<div class="time">Time wasted <time>00:00</time></div>
+<script src="/time.js"></script>
 </html>

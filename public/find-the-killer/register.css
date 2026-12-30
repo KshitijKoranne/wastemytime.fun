@@ -1,0 +1,119 @@
+html:has(#register[open]) { overflow: hidden }
+#register {
+  --rule: #cfc7b7;
+  --stamp: #ae211d;
+  position: fixed;
+  margin: auto;
+  padding: 20px 28px;
+  width: min(640px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #211e19;
+  text-align: left;
+  background: #faf7ee;
+  border: 1px solid #a59a86;
+  border-radius: 9px;
+  box-shadow: inset 0 0 28px #af90531a, 0 4px 0 -2px #eee6d4, 0 20px 70px #25180240;
+  font-size: 15px;
+  line-height: 1.4;
+}
+#register::backdrop { background: #1f191473; backdrop-filter: blur(3px) }
+#register button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: none;
+  border-radius: 0;
+  font: inherit;
+}
+#register button:disabled { opacity: .4; cursor: default }
+#register button:focus-visible { outline: 2px solid var(--stamp); outline-offset: -2px }
+#register svg { flex: none; width: 19px; height: 19px }
+#register .reg-top, #register .reg-tabs, #register .reg-bottom, #register .reg-search {
+  display: flex;
+  align-items: center;
+}
+#register h2 { font: 400 32px/1.2 Display,Georgia,serif; margin: 0 auto 0 0; letter-spacing: -.02em }
+#register [data-close], #register [data-prev], #register [data-next] { width: 36px }
+#register [data-close] svg { width: 23px; height: 23px }
+#register .reg-clue { font: 16px/1.4 Type,monospace; padding: 10px 0; }
+#register .reg-clue::before { content: 'Clue • '; color: var(--stamp) }
+#register .reg-clue:empty { display: none }
+#register .reg-search {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0 12px;
+  background: #ffffffa6;
+  gap: 9px;
+}
+#register .reg-search:focus-within { border-color: #211e19 }
+#register .reg-search input {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: transparent;
+  width: 100%;
+  padding: 0;
+  min-width: 0;
+  height: 42px;
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+#register #reg-tip, #register .reg-note { font-size: 13px; color: #655e52; margin: 7px 0 }
+#register #reg-tip b { font: bold 14px monospace; color: #332c24; white-space: nowrap }
+#register .reg-tabs, #register .reg-bottom { font-weight: 600; font-size: 14px }
+#register .reg-tabs { gap: 20px; border-bottom: 1px solid #9e9380 }
+#register [aria-pressed=true] { box-shadow: 0 2px var(--stamp); color: var(--stamp) }
+#register [data-undo] { margin-left: auto }
+#register [data-undo] svg { width: 16px }
+#register .reg-rows { display: grid; grid-auto-flow: column; column-gap: 24px; position: relative }
+#register .reg-row { display: flex; align-items: stretch; border-bottom: 1px solid #dad4c7; min-width: 0 }
+#register .reg-row button:first-child {
+  flex: 1;
+  padding-left: 6px;
+  font: 18px Georgia,serif;
+  justify-content: flex-start;
+}
+#register .reg-row button:last-child { width: 42px; color: #786f62 }
+#register .reg-empty { position: absolute; inset: 32px 10px auto; text-align: center; color: #716653 }
+#register .reg-bottom { padding-top: 5px }
+#register [role=status] { font-weight: 400; margin: 0 8px 0 auto; font-variant-numeric: tabular-nums }
+#register [data-all] { color: var(--stamp) }
+#register .reg-note { text-align: center; margin: 5px 0 0 }
+@media (hover: hover) {
+  #register button:hover:enabled { color: var(--stamp) }
+  #register .reg-row button:hover { background: #ae211d0d }
+}
+@media (max-width: 550px) {
+  #register { padding: 14px }
+  #register h2 { font-size: 28px }
+  #register .reg-tabs, #register .reg-bottom { font-size: 13px; gap: 8px }
+  #register .reg-bottom { gap: 0 }
+  #register .reg-clue { font-size: 15px }
+  #register #reg-tip, #register .reg-note { font-size: 12px }
+  #register [role=status] { margin-right: 0 }
+}
+@media (max-width: 375px) {
+  #register .reg-tabs, #register .reg-bottom { font-size: 12px }
+  #register [data-undo] svg { display: none }
+}
+#register .reg-filter:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  width: fit-content;
+  min-height: 32px;
+  font-size: 14px;
+}
+#register .reg-filter input { margin: 0; width: 17px; height: 17px; accent-color: var(--stamp); cursor: pointer }
