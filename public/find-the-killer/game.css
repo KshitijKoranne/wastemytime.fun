@@ -1,4 +1,4 @@
-:root{--red:#a6241d;--paper:#faf7ee;--ink:#211e19}
+:root{color-scheme:only light;--red:#a6241d;--paper:#faf7ee;--ink:#211e19}
 body{background:var(--paper);color:var(--ink);min-height:100vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.055;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='1' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
 header,.tools,.field,button{display:flex;align-items:center}
@@ -8,8 +8,22 @@ header{padding:20px 28px}
 button{border:none;background:none;gap:7px;padding:6px 0;font-weight:600}
 button:hover{color:var(--red)}
 svg{width:1.2em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
-.intro{text-align:center;padding:clamp(35px,5vw,85px) 0 38px;position:relative}
-.intro:before{content:"";position:absolute;top:0;left:0;width:100%;height:min(30vw,510px);background:url(/manor.webp) center / 100% 100% no-repeat;mix-blend-mode:multiply;pointer-events:none}
+.intro{color:var(--ink);text-align:center;padding:clamp(35px,5vw,85px) 0 38px;position:relative}
+.intro:before{content:"";position:absolute;top:0;left:0;width:100%;height:min(30vw,510px);pointer-events:none;
+  /* Print only the ink, leaving the page behind the lettering transparent. */
+  background:currentColor;
+  mask-image:url(/manor.webp),url(/manor.webp);
+  mask-size:100% 100%;
+  mask-mode:alpha,luminance;
+  mask-composite:subtract;
+}
+@supports not ((mask-mode:luminance) and (mask-composite:subtract)){
+  .intro:before{background:url(/manor.webp) center / 100% 100% no-repeat;mask:none;mix-blend-mode:multiply}
+}
+.intro>*{position:relative}
+.tools button,header button{color:var(--ink)}
+.tools button:hover,header button:hover{color:var(--red)}
+button svg{color:inherit;stroke:currentColor}
 .case{display:flex;align-items:center;justify-content:center;gap:14px;font:16px Type,monospace;letter-spacing:2px;color:var(--red)}
 .case:before,.case:after{content:"";width:42px;height:1px;background:currentColor}
 h1,h2{font:400 38px/1.12 Display,Georgia,serif;margin:0}
@@ -20,6 +34,7 @@ i{color:var(--red)}
 .field{padding:7px 8px 7px 19px;gap:13px;background:#fffefa;border:2px solid;border-radius:12px;box-shadow:0 3px 0 #211e19}
 .field:focus-within{box-shadow:0 3px 0 #211e19,0 0 0 5px #a6241d1c}
 .field svg{width:25px;flex:none}
+.field input::placeholder{color:#68635c;opacity:1}
 input{min-width:0;flex:1;border:0;background:none;outline:none!important;font-size:19px}
 .black{background:var(--ink);color:white;padding:12px 23px;border-radius:7px;font-weight:600;text-decoration:none}
 .black:hover{background:var(--red);color:white}
