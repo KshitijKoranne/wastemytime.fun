@@ -4,12 +4,25 @@ import {buildActors} from './actors.js'
 import {street,wetRoad} from './street.js'
 import {comic} from './comic.js'
 import {weather} from './weather.js'
-import {describe,flood} from './model.mjs'
+import {lighting} from './light.js'
+import {walking,spawn} from './walk.mjs'
+import {bend,heading,inJunction} from './route.mjs'
+import {say} from './lines.mjs'
+import {describe,flood,current,localFlood} from './model.mjs'
 
 const $=s=>document.querySelector(s)
 const canvas=$('#world'),input=$('#size'),unit=$('#unit'),slider=$('#slider')
 const pause=$('#pause'),sound=$('#sound')
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x))
+const controls=walking($('#stick'),$('#guide'))
+const viewer=spawn()
+let chase=false,impactOffset=0,carBounds=[],caught=null,runDistance=0,travel=0
+const bubble=$('#quip'),race=$('#race')
+function show(node,text){
+  if(node.textContent===text)return
+  node.textContent=text
+  node.hidden=!text
+}
 let dirty=true
 let size=.001,age=4,t=0,paused=false,drag=null,yaw=0,pitch=0
 let audio,gain,muted=true
@@ -60,6 +73,7 @@ sound.onclick=()=>{
 }
 function setPause(value){
   paused=value
+  if(value)controls.release()
   for(const a of [...lens.getAnimations({subtree:true}),...$('#effect').getAnimations()])value?a.pause():a.play()
   pause.title=paused?'Resume':'Pause'
   pause.setAttribute('aria-label',pause.title)
@@ -68,7 +82,7 @@ function setPause(value){
 }
 pause.onclick=()=>setPause(!paused)
 document.addEventListener('visibilitychange',volume)
-$('#about').onclick=()=>$('dialog').showModal()
+$('#about').onclick=()=>{controls.release();$('dialog').showModal()}
 $('#close').onclick=()=>$('dialog').close()
 const mm=()=>Number(input.value)*Number(unit.value)
 function refresh(){
@@ -95,44 +109,48 @@ function start(d){
   for(const a of lens.getAnimations({subtree:true}))a.cancel()
   dirty=true
   size=d
+  chase=current(flood(d,20).water).drift>.92
   age=0
-  yaw=pitch=0
+  caught=null
+  $('#sprint').disabled=false
+  runDistance=travel=0
+  impactOffset=viewer.z-9
+  if(d>=5){
+    yaw=0
+    pitch=0
+  }
+  canvas.focus({preventScroll:true})
   setPause(false)
   volume()
 }
 $('form').onsubmit=e=>{e.preventDefault();start(mm()/1000)}
-$('#reset').onclick=()=>{setSize(1);start(.001)}
+$('#reset').onclick=()=>{
+  Object.assign(viewer,spawn())
+  controls.release()
+  yaw=pitch=0
+  setSize(1)
+  start(.001)
+}
 refresh()
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];$('#guide').hidden=true}
+canvas.onpointerdown=e=>{if(drag)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId];$('#guide').hidden=true}
 canvas.onpointermove=e=>{
-  if(!drag)return
-  yaw=clamp(yaw+(e.clientX-drag[0])*.004,-1.55,1.55)
+  if(!drag||e.pointerId!==drag[2])return
+  yaw+=(e.clientX-drag[0])*.0045
   pitch=clamp(pitch+(e.clientY-drag[1])*.004,-.6,1.21)
   dirty=true
-  drag=[e.clientX,e.clientY]
+  drag=[e.clientX,e.clientY,e.pointerId]
 }
 canvas.onlostpointercapture=()=>drag=null
-canvas.onkeydown=e=>{
-  if(!e.key.startsWith('Arrow'))return
-  e.preventDefault()
-  dirty=true
-  yaw=clamp(yaw+({ArrowLeft:.08,ArrowRight:-.08}[e.key]||0),-1.55,1.55)
-  pitch=clamp(pitch+({ArrowUp:.08,ArrowDown:-.08}[e.key]||0),-.6,1.21)
-}
-
 function run(){
   const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance'})
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(61,1,.08,180)
   camera.rotation.order='YXZ'
   scene.background=new T.Color(0x93d6ea)
   scene.fog=new T.Fog(0x9ed7ed,10,72)
-  scene.add(new T.HemisphereLight(0xf1fbff,0xffdfce,1.95))
-  const sun=new T.DirectionalLight(0xffefc9,1.85)
-  sun.position.set(5,10,4)
-  scene.add(sun)
-  buildCity(scene)
-  street(scene)
+  const cityBlocks=buildCity(scene)
+  const {obstacles,update:streetBlocks}=street(scene)
   const actors=buildActors(scene),rain=weather(scene),reflect=wetRoad(scene,camera,renderer),draw=comic(renderer)
+  const light=lighting(scene,renderer)
   let previous=performance.now()
   const resize=()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight
@@ -151,29 +169,65 @@ function run(){
     previous=now
     if(!paused||dirty||drag){
       t+=dt;age+=dt
-      const {water,crest,surge,height}=flood(size,age)
       const huge=size>=5
-      const ride=huge?clamp((age-4.45)/2.3):0
-      const tilt=huge?(size>50?1.02:.77)*clamp(age*1.6)*clamp((3.4-age)/1.22):0
+      const storm=flood(size,age,impactOffset+9)
+      const {water,surge}=localFlood(storm,viewer.z)
+      const {drift,footing,flow}=current(water,surge)
       const motion=reduceMotion.matches?0:1
-      const bob=motion*ride*Math.sin(t*2.55)
-      const contact=huge?4.73:1.37
-      if(size>=.06&&age>=contact&&age-dt<contact)splash()
-      if(gain&&!muted&&!paused&&!document.hidden&&huge&&age<7)gain.gain.setTargetAtTime(.38+.27*surge,audio.currentTime,.065)
-      camera.position.set(-4.4+ride*3.8,1.76+Math.max(0,water-1.05)+bob*.23+surge*.38,9+ride*4.8)
-      camera.rotation.set(clamp(.015+pitch+tilt-.1*ride+motion*surge*.23,-.8,1.47),-.215+yaw+ride*.28,motion*(ride*.07*Math.cos(t*1.8)+surge*.33))
-      actors(t,dt,size,water,surge)
-      rain(t,age,size,water)
-      reflect(t,water,crest,height)
+      const turn=huge?clamp((age-2.95)/.85):0
+      const escape=huge&&turn===1
+      const bearing=yaw+(escape?Math.PI:0)
+      const canWalk=!huge||escape
+      const distance=controls.step(viewer,bearing,canWalk?dt*footing:0,obstacles.concat(carBounds))
+      if(caught===null){
+        if(chase)runDistance+=distance
+        if(drift>.92){
+          caught=age
+          controls.release()
+          $('#sprint').disabled=true
+          splash()
+        }
+      }
+      const push=dt*drift*flow*clamp(1-travel/23)
+      travel+=push
+      viewer.z+=push
+      viewer.x*=Math.exp(-push*.068)
+      const sidewalk=Math.abs(viewer.x)>3.58 && !inJunction(viewer.z)
+      const eye=1.6+(sidewalk?.16:0)
+      const afloat=water+.55
+      const h=eye*footing+afloat*drift
+      const ride=drift
+      const tilt=huge?(size>50?1.02:.77)*clamp(age*1.6)*clamp((3.4-age)/1.22):0
+      const bob=motion*(drift*.072*Math.sin(t*2.55)+(distance>0?.032*Math.sin(viewer.stride):0))
+      if(!huge&&size>=.06&&age>=1.37&&age-dt<1.37)splash()
+      if(gain&&!muted&&!paused&&!document.hidden&&huge)gain.gain.setTargetAtTime(.38+.27*surge,audio.currentTime,.065)
+      camera.position.set(viewer.x+bend(viewer.z),h+bob+surge*.38,viewer.z)
+      const lookAhead=escape?9:-9
+      const streetAngle=heading(viewer.z+lookAhead*.52)
+      const towardsDrop=Math.atan2(bend(impactOffset+9)+viewer.x-bend(impactOffset-12),21)
+      const spin=motion?turn*turn*(3-2*turn):Math.round(turn)
+      const direction=huge?towardsDrop*(1-spin)+(streetAngle+Math.PI)*spin:streetAngle-.215
+      camera.rotation.set(clamp(.015+pitch+tilt-.1*ride+motion*surge*.23,-.8,1.47),direction+yaw,motion*(ride*.07*Math.cos(t*1.8)+surge*.33))
+      carBounds=actors(t,dt,size,storm,viewer)
+      rain(t,age,size,water,impactOffset,viewer.z)
+      streetBlocks(viewer.z)
+      cityBlocks(viewer.z)
+      light(t,viewer.z,size)
+      reflect(t,storm.water,storm.crest,storm.height)
       draw(scene,camera)
-      $('#wash').style.opacity=huge?clamp(1-Math.abs(age-4.92)/.79):0
+      const elapsed=caught===null?-1:age-caught
+      $('#wash').style.opacity=elapsed<0?0:clamp(1-Math.abs(elapsed-.34)/.68)
+      show(bubble,say(size,age,caught,runDistance))
+      let score=''
+      if(caught!==null)score='Swept away after '+Math.floor(runDistance)+' m'
+      else if(escape)score='Run! Wave '+Math.max(0,Math.ceil(viewer.z-storm.crest))+' m behind'
+      else if(!huge&&chase&&age>1)score='Run! '+Math.floor(runDistance)+' m'
+      show(race,score)
       let effect=''
-      if(huge){
-        if(age<1)effect='Uh oh…'
-        else if(age>4.35&&age<5.75)effect='WHOOSH!'
-        else if(age>=5.75&&age<8)effect='You’re afloat!'
-      }else if(size<.01&&age<.86)effect='Pitter patter'
-      else if(size>=.01&&age>1.22&&age<2.12)effect=size<.1?'Plip!':size<1?'SPLAT!':'KERSPLASH!'
+      if(elapsed>=0&&elapsed<.92)effect='WHOOSH!'
+      else if(huge&&age<1)effect='Uh oh…'
+      else if(!huge&&size<.01&&age<.86)effect='Pitter patter'
+      else if(!huge&&size>=.01&&age>1.22&&age<2.12)effect=size<.1?'Plip!':size<1?'SPLAT!':'KERSPLASH!'
       if($('#effect').textContent!==effect){
         $('#effect').textContent=effect
         if(effect&&motion)$('#effect').animate([{scale:'.6'},{scale:'1.12'},{scale:'1'}],{duration:200})

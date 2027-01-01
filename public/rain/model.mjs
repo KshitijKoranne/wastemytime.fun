@@ -13,13 +13,35 @@ export function crossedImpact(previous,now,delay){
   if(now<first)return false
   return previous<first || Math.floor((now-first)/1.7)>Math.floor((previous-first)/1.7)
 }
-export function flood(d,t){
+export function flood(d,t,origin=9){
   const giant=d>=5
   const after=t-giantImpact
   const wall=giant?Math.min(12,1.48/.62+4.8*Math.log10(d/5)):0
-  const crest=giant?-12+after*12:-100
+  const crest=giant?waveFront(t,origin):-100
   const rise=giant?Math.min(1,Math.max(0,after/1.85)):Math.min(1,Math.max(0,(t-impactTime)/6))
   const water=rise*(giant?wall*.62:Math.min(1.48,d**1.65*.72))
-  const surge=giant?Math.max(0,1-Math.abs(crest-8)/13):0
+  const surge=0
   return {crest,water,surge,height:after>=0?wall:0}
+}
+
+// Shared current for pedestrians, cars and the viewer. Ease off the ground
+// before tyres start to lift. Once adrift, feet no longer drive motion.
+export function current(water,surge=0){
+  const ease=x=>{const v=Math.min(1,Math.max(0,x));return v*v*(3-2*v)}
+  const drift=Math.max(ease((water-.18)/.26),ease(surge*2))
+  const float=Math.max(ease((water-.32)/.34),ease(surge))
+  return {drift,float,flow:2.9+surge*3.8,footing:1-drift}
+}
+
+// The crest starts slowly. Even at full sprint the player cannot outrun
+// the accelerating wave. Positions are measured along the winding street.
+export function waveFront(age,origin){
+  const t=Math.max(0,age-giantImpact)
+  return origin-21+3*t+.86*t*t
+}
+export function localFlood(storm,z){
+  if(!storm.height)return storm
+  const gap=storm.crest-z
+  const wet=Math.max(0,Math.min(1,(gap+2)/4))
+  return {water:storm.water*wet+storm.height*Math.exp(-((gap/3.5)**2)),surge:Math.max(0,1-Math.abs(gap)/5)}
 }

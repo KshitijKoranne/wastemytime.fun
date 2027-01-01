@@ -1,5 +1,8 @@
 import * as T from './three.module.js'
 
+import {bend,heading,repeat,inJunction} from './route.mjs'
+import {current,localFlood} from './model.mjs'
+
 const pi = Math.PI
 const clamp = x => Math.min(1, Math.max(0,x))
 const wrap = (z, start, length) => start + T.MathUtils.euclideanModulo(z-start,length)
@@ -62,6 +65,9 @@ export function buildActors(scene){
   })
   const batches={
     body:[cube,solid],
+    oval:[new T.SphereGeometry(.5,12,8),solid],
+    coat:[new T.CylinderGeometry(.38,.53,1,12),solid],
+    wake:[new T.RingGeometry(.91,1,28),new T.MeshBasicMaterial({color:0xc3fcff,transparent:true,opacity:.63,side:T.DoubleSide,depthWrite:false})],
     window:[glass(),solid],
     light:[cube,lit],
     round:[new T.CylinderGeometry(.5,.5,1,12),solid],
@@ -155,7 +161,11 @@ export function buildActors(scene){
         else for(const k of [-1,1])box(trim,s*.91,.783,-.52+k*.54,.032,.045,.215)
       }
     }
-    cars.push({root,contact,dir,z,index,axles})
+    const wake=pivot()
+    for(const side of [-1,1]){
+      add(wake,'wake',0xaffcff,side*.78,0,0,.48,2.43,1,-pi/2)
+    }
+    cars.push({root,contact,dir,z,index,axles,wake})
   }
   for(let i=0;i<6;i++){
     car(1,1-13.4*i,i)
@@ -171,28 +181,52 @@ export function buildActors(scene){
     const tone=skin[i%skin.length], coat=coats[(3*i+1)%coats.length]
     const dir=i%2===0?1:-1
     const box=(...p)=>add(root,'body',...p)
-    box(coat,0,.955,0,.404,.599,.283)
-    box(ink,0,.76,0,.343,.25,.223)
-    box(tone,0,1.432,.024,.295,.338,.287)
-    box(i%3?0x48303a:0x81533b,0,1.611,0,.333,.148,.352)
-    box(i%3?0x48303a:0x81533b,0,1.49,-.11,.326,.216,.128)
-    box(ink,0,1.257,.01,.396,.07,.299)
-    box(tone,.222,.942,.288,.098,.104,.098)
-    box(coat,.228,1.053,.022,.126,.321,.126,-.165)
-    box(coat,.228,.918,.157,.121,.132,.279,-.3)
-    box(coat,-.23,.981,0,.129,.482,.139,.06)
-    box(tone,-.23,.73,-.01,.101,.101,.102)
-    if(i%3===0){
-      box(0x754537,0,1.05,-.201,.343,.423,.156)
-      box(0xad6444,0,.989,-.282,.263,.141,.071)
+    const oval=(...p)=>add(root,'oval',...p)
+    const hair=[0x493034,0x382437,0x934930,0x202439][i%4]
+    const accent=umbrellas[(i+2)%umbrellas.length]
+    add(root,'coat',coat,0,.908,0,.53,.64,.435)
+    oval(coat,0,1.18,0,.456,.16,.35)
+    box(ink,0,.65,0,.346,.18,.226)
+    box(ink,0,.9,.205,.016,.56,.018,-.09)
+    for(let k=0;k<3;k++)oval(0xffedb6,.037,1.06-k*.14,.193+k*.012,.039,.039,.027)
+    oval(accent,0,1.231,.005,.504,.118,.439)
+    box(accent,-.135,1.093,.166,.096,.298,.043,-.17)
+    oval(tone,0,1.439,.034,.433,.45,.408)
+    oval(hair,0,1.576,-.018,.477,.264,.478)
+    oval(hair,0,1.46,-.08,.438,.38,.305)
+    oval(hair,-.128,1.551,.146,.231,.112,.171,.16,.21,.44)
+    if(i%3===1)oval(hair,0,1.642,-.205,.243,.24,.221)
+    if(i%3===2){
+      add(root,'round',accent,0,1.604,0,.502,.101,.52)
+      oval(accent,0,1.645,0,.474,.166,.493)
     }
+    oval(tone,0,1.414,.234,.054,.055,.059)
+    oval(ink,0,1.359,.218,.056,.026,.021)
+    if(i%3===0){
+      box(0x754537,0,1.01,-.222,.343,.423,.156)
+      box(0xad6444,0,.95,-.313,.263,.141,.071)
+    }
+    const arms=[]
     for(const s of [-1,1]){
-      box(ink,s*.066,1.46,.17,.027,.034,.02)
+      oval(tone,s*.207,1.428,.001,.084,.122,.084)
+      oval(ink,s*.084,1.46,.222,.044,.064,.032)
+      oval(0xfff9ec,s*.084-.005,1.472,.239,.011,.014,.009)
+      oval(0xe48267,s*.13,1.404,.189,.07,.036,.029)
+      const arm=pivot(root)
+      arms.push(arm)
+      arm.position.set(s*.218,1.145,0)
+      add(arm,'round',coat,0,-.17,0,.143,.356,.143)
+      add(arm,'oval',coat,0,0,0,.146,.151,.148)
+      add(arm,'oval',tone,0,-.37,0,.123,.144,.124)
       const joint=legs[s>0?1:0]
       joint.position.set(s*.101,.676,0)
-      add(joint,'body',ink,0,-.296,0,.145,.581,.168)
-      add(joint,'body',rubber,0,-.606,.038,.163,.122,.244)
+      add(joint,'round',ink,0,-.296,0,.148,.581,.156)
+      add(joint,'round',accent,0,-.484,0,.169,.206,.178)
+      add(joint,'oval',accent,0,-.583,.04,.179,.149,.281)
+      add(joint,'body',rubber,0,-.65,.038,.164,.04,.253)
     }
+    const wake=pivot()
+    for(let j=0;j<2;j++)add(wake,'wake',0xd8fcff,0,0,-j*.44,.47+j*.1,.84+j*.31,1,-pi/2)
     canopy.position.set(.224,.96,.292)
     add(canopy,'body',ink,0,.46,0,.023,1.27,.023)
     add(canopy,'umbrella',umbrellas[i%umbrellas.length],0,.712,0,1,1,1)
@@ -200,7 +234,7 @@ export function buildActors(scene){
     const scale=.944+.08*Math.cos(i*11.2)
     root.scale.setScalar(scale)
     add(contact,'shadow',0x101427,0,0,0,1.36,1.9,1,-pi/2)
-    walkers.push({root,contact,legs,canopy,side,z,dir,i,phase:i})
+    walkers.push({root,contact,legs,arms,canopy,side,z,dir,i,phase:i,wake})
   }
   for(let i=0;i<13;i++){
     walker(-1,3-i*6.3,i)
@@ -230,45 +264,72 @@ export function buildActors(scene){
     }
   }
 
-  function update(t,dt,diameter,water,surge){
+  function update(t,dt,diameter,storm,viewer){
     const panic=clamp(Math.log10(Math.max(.005,diameter)/.005)*.6)
-    const float=clamp((water-.26)*2.25)
-    const drift=clamp((water-.37)*1.48)
+    const near=viewer?.z??9
+    const barriers=[]
+    // Stop both lanes independently while the viewer is in the lane.
     for(const a of cars){
       const {root,contact,dir,index}=a, sw=t*2+index*3
-      const distance=dt*(6.35-.83*dir)*(1-.62*panic)*(1-float)
+      a.z=repeat(a.z,near)
+      const {water,surge}=localFlood(storm,a.z)
+      const {float,flow}=current(water,surge)
+      const ahead=viewer?dir*(viewer.z-a.z):Infinity
+      const blocked=viewer && Math.abs(viewer.x+dir*1.78)<1.33 && ahead>0 && ahead<4.4
+      const gap=Math.min(...cars.filter(b=>b!==a&&b.dir===dir).map(b=>wrap(dir*(b.z-a.z),0,100)))
+      const distance=dt*(6.35-.83*dir)*(1-.62*panic)*(1-float)*(blocked?0:clamp((gap-5.3)/2))
       for(const axle of a.axles)axle.rotation.x+=distance/.305
-      a.z=wrap(a.z+dir*distance+dt*(float*2.4+surge*11),-65,80.4)
+      a.z+=dir*distance+dt*float*flow
       const x=-dir*1.78+float*.68*Math.sin(sw*.48)
       const y=Math.max(0,water-.383+float*.089*Math.sin(sw))
-      root.position.set(x,y,a.z)
+      root.position.set(x+bend(a.z),y,a.z)
+      if(float<.9)barriers.push({x,z:a.z,w:1.22,d:2.62})
       root.rotation.set((.088*float+.34*surge)*Math.sin(sw),dir===1?0:pi,
         (.155*float+.632*surge)*Math.cos(sw*.88))
-      root.rotation.y+=float*.39*Math.sin(sw*.63)
-      contact.position.set(x,0,a.z)
+      root.rotation.y+=heading(a.z)+float*.39*Math.sin(sw*.63)
+      a.wake.rotation.y=heading(a.z)
+      a.wake.position.set(x+bend(a.z),water+.06+.028*Math.sin(sw),a.z)
+      a.wake.scale.setScalar(float)
+      contact.rotation.y=heading(a.z)
+      contact.position.set(x+bend(a.z),0,a.z)
       contact.scale.setScalar(water>.03?0:1)
     }
     for(const a of walkers){
-      const {root,contact,legs,canopy,side,dir,i}=a
+      const {root,contact,legs,arms,canopy,side,dir,i,wake}=a
+      a.z=repeat(a.z,near)
+      const {water,surge}=localFlood(storm,a.z)
+      const {drift,footing,flow}=current(water,surge)
       const speed=1.16+1.9*panic
-      a.phase+=dt*(5.4+5*panic)
-      a.z=wrap(a.z+dt*(dir*speed*(1-drift)+drift*2.94+surge*12),-68,81.9)
-      const step=Math.sin(a.phase)
-      const x=side*((dir===1?5.18:6.12)+.048*Math.cos(a.phase)-drift*(.9+.68*Math.sin(t+i)))
-      const y=Math.max(.16,water-.97+.085*Math.sin(i+t*2))+(1-drift)*(.04+.045*panic)*step*step
-      root.position.set(x,y,a.z)
-      root.rotation.set(panic*.126-drift*.51,dir===1?0:pi,drift*.31*Math.sin(t+i))
-      legs[0].rotation.x=(.342+.367*panic)*step
-      legs[1].rotation.x=-legs[0].rotation.x
-      canopy.rotation.set(-.222+.042*step,-.18,-.241+panic*.098*Math.sin(a.phase*.62))
-      const lift=clamp((drift-.2)/.8)
-      canopy.position.y=.96+lift*.78
-      canopy.rotation.z+=lift*1.88
-      contact.position.set(x,.167,a.z)
+      a.phase+=dt*(5.4+5*panic)*footing
+      a.z+=dt*(dir*speed*footing+drift*flow)
+      const step=Math.sin(a.phase)*footing
+      const roll=Math.sin(t*2.1+i),bob=Math.sin(i+t*3.35)
+      let x=side*((dir===1?5.18:6.12)+.048*Math.cos(a.phase)-drift*(1.44+.47*Math.sin(t+i)))
+      if(viewer && Math.abs(viewer.x-x)<.85){
+        x+=side*footing*clamp((2-Math.abs(a.z-viewer.z))/1.4)*(.92-Math.abs(viewer.x-x))
+      }
+      // Recline with feet downstream, keeping the chest at the surface.
+      const lean=drift*(1.105+.09*roll)
+      const afloat=water-.99*Math.cos(lean)+.088*bob
+      const y=(inJunction(a.z)?0:.16)*footing+afloat*drift+(.04+.045*panic)*step*step
+      root.position.set(x+bend(a.z),y,a.z+drift*.63)
+      root.rotation.set(panic*.126*footing-lean,heading(a.z)+(dir===1?0:pi)*footing+drift*.32*Math.sin(t+i),drift*.22*roll,'YXZ')
+      legs[0].rotation.x=(.342+.367*panic)*step+drift*(.18*bob-.28)
+      legs[1].rotation.x=-(.342+.367*panic)*step+drift*(-.18*bob-.28)
+      arms[0].rotation.set(-.26*step-drift*.75,0,-drift*(1.45+.32*bob))
+      arms[1].rotation.set(-.96-drift*.27,0,drift*(1.45-.32*bob))
+      // The wind flips the umbrella clear of the swimmer.
+      canopy.position.set(.224+drift*.66,.96+drift*.39,.292+drift*.43)
+      canopy.rotation.set(-.222+.042*step+lean,-.18,-.241+panic*.098*Math.sin(a.phase*.62)+drift*(2.22+.29*roll))
+      wake.rotation.y=heading(a.z)
+      wake.position.set(x+bend(a.z),water+.071+.024*bob,a.z-.3)
+      wake.scale.setScalar(drift*(1+.13*roll))
+      contact.position.set(x+bend(a.z),.167,a.z)
       contact.scale.setScalar(water>.17?0:1)
     }
     flush()
+    return barriers
   }
-  update(0,0,.001,0,0)
+  update(0,0,.001,{water:0,surge:0})
   return update
 }

@@ -65,3 +65,32 @@ dialog::backdrop{background:#0617379c}
 #lens{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #lens i{position:absolute;opacity:0;background:radial-gradient(ellipse at 31% 19%,#fff 5%,#b1eaff55 15%,#428fc622 50%,#7ae7ff99 78%);border-radius:49% 52% 45% 56%;box-shadow:inset 1px -2px 3px #e0fcff,0 2px 4px #0735738c}
 #effect{transform-origin:0 0}
+#stick{position:absolute;bottom:88px;left:24px;width:94px;height:94px;border-radius:50%;background:#122a447d;border:2px solid #ffffffd0;display:grid;place-items:center;box-shadow:0 2px 4px #0a244450;touch-action:none;cursor:move;user-select:none}
+#stick:before,#stick:after{content:'';position:absolute;inset:6px 42%;background:#fff;clip-path:polygon(0 9%,50% 0,100% 9%,0 9%,0 91%,100% 91%,50% 100%,0 91%)}
+#stick:after{transform:rotate(90deg)}
+#stick span{display:block;width:41%;height:41%;border-radius:50%;background:#ffce39;border:2px solid var(--ink);box-shadow:0 3px var(--ink);z-index:1}
+#stick:active{background:#122a449e}
+@media(max-width:760px),(max-height:530px){
+  #stick{width:84px;height:84px;left:14px;bottom:66px}
+  #guide span{display:none}
+}
+@media(pointer:coarse){#guide span{display:none}}
+@media(max-height:480px) and (orientation:landscape){#stick{bottom:86px}}
+#sprint{position:absolute;left:132px;bottom:104px;font:21px Comic;border-radius:50%;width:59px;height:59px}
+#sprint[aria-pressed=true]{background:var(--sun);box-shadow:0 1px var(--ink),0 0 0 4px #ffffff88}
+#quip,#race{position:absolute;pointer-events:none;background:#fffdf4;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px var(--ink);text-align:center;font:22px/1.1 Comic;padding:12px 20px;max-width:330px;left:calc(50% - 154px);transform:translateX(-50%)}
+#quip{bottom:23%;width:max-content}
+#quip:after{content:"";position:absolute;bottom:-12px;left:41%;width:18px;height:18px;background:inherit;border:solid var(--ink);border-width:0 3px 3px 0;transform:skew(-23deg) rotate(45deg)}
+#race{top:12%;background:var(--sun);font-size:19px;white-space:nowrap}
+#effect{top:31%}
+@media(max-width:990px){#quip{bottom:36%;font-size:19px;max-width:265px}#race{top:17%;font-size:16px}}
+@media(max-width:760px){
+ #sprint{bottom:80px;left:110px;width:52px;height:52px;font-size:18px}
+ #quip,#race{left:50%;max-width:88%;padding:9px 13px}
+ #quip{bottom:37%;font-size:18px}
+ #race{top:15%}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #sprint{bottom:95px}#quip,#race{left:calc(50% - 116px);font-size:15px;max-width:230px}
+ #quip{bottom:47%}#race{top:19%}#effect{left:31%;top:38%}
+}

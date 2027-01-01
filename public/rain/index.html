@@ -11,16 +11,20 @@
 <link rel="stylesheet" href="/rain/rain.css">
 <body>
 <main>
-<canvas id="world" tabindex="0" aria-label="Rainy street. Drag or use arrow keys to look around."></canvas>
+<canvas id="world" tabindex="0" aria-label="Rainy street. Drag to look. Walk with WASD, arrow keys or the thumbstick."></canvas>
 <div id="wash"></div>
 <div id="loading">Opening the sky…</div>
 <a class="brand" href="/">WASTE MY TIME<img src="/clock.svg" alt=".">FUN</a>
+<div id="quip" role="status" hidden></div>
+<div id="race" hidden></div>
 <div id="effect" role="status"></div>
+<div id="stick" aria-label="Drag to walk" title="Drag to walk"><span></span></div>
+<button id="sprint" aria-pressed="false" title="Toggle automatic running">Run</button>
 <div id="controls">
 <button id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 <button id="sound" aria-label="Turn on rain sounds" title="Turn on rain sounds"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 10l5 5m0-5-5 5"/></svg></button>
 <button id="reset" title="Reset weather and view" aria-label="Reset weather and view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg></button>
-<span id="guide">Drag to look around</span>
+<span id="guide"><span>WASD to walk · Shift to run · </span>Drag to look</span>
 </div>
 </main>
 <form>
@@ -36,6 +40,7 @@
 <button id="go">Make it rain!</button>
 </form>
 <dialog><h2>How big is a drop?</h2>
+<p>Walk with the thumbstick, WASD or arrow keys. Tap Run to sprint automatically, or hold Shift while walking. Drag the street to look around. When a giant drop lands, the camera turns down the escape route. Run forward to stay ahead of the wave. Floodwater can carry you away. Reset takes you back to the start.</p>
 <p>This street starts at 1 mm. Real drops usually break apart by about 6 mm. Here, you can turn off the rules of nature.</p>
 <p>Water per drop is calculated for a sphere. The splash, flood and camera ride are comic exaggerations. Huge drops are shown at a reduced scale to fit the street.</p>
 <p><a href="https://gpm.nasa.gov/resources/faq/how-big-can-raindrop-get" target="_blank" rel="noopener">Read NASA’s explanation ↗</a></p>

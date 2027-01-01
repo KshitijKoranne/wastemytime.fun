@@ -1,6 +1,8 @@
 import * as T from './three.module.js'
 
 // All façades use local coordinates. Positive depth points towards the road.
+import {bend,blocks} from './route.mjs'
+
 export function buildCity(scene) {
   const city = new T.Group()
   city.name = 'Market Street'
@@ -21,6 +23,8 @@ export function buildCity(scene) {
   const shrub = new T.DodecahedronGeometry(.5,0)
   const batches = new Map()
   const transform = new T.Object3D()
+  const shear=new T.Matrix4()
+  let slope=0,shift=0
   function solid(x,y,z,w,h,d,color,geometry=box,glow=false,tilt=0,roll=0) {
     const key=geometry.id + ':' + glow
     if(!batches.has(key)) batches.set(key,{geometry,glow,tiles:[]})
@@ -28,6 +32,7 @@ export function buildCity(scene) {
     transform.scale.set(w,h,d)
     transform.rotation.set(tilt,0,roll)
     transform.updateMatrix()
+    transform.matrix.premultiply(shear)
     batches.get(key).tiles.push([transform.matrix.clone(),new T.Color(color)])
   }
   function flush() {
@@ -77,7 +82,8 @@ export function buildCity(scene) {
     }
     const i=vertices.length/3
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) {
-      vertices.push(x+(vertical?(u-.5)*w:0), y+(v-.5)*h, z+(vertical?0:side*(u-.5)*w))
+      const depth=z+(vertical?0:side*(u-.5)*w)
+      vertices.push(x+(vertical?(u-.5)*w:0)+shift+depth*slope, y+(v-.5)*h, depth)
       uvs.push((cx+2+u*(width-4))/2048,1-(cy+2+(1-v)*(height-4))/2048)
     }
     indices.push(i,i+1,i+2,i,i+2,i+3)
@@ -97,12 +103,15 @@ export function buildCity(scene) {
     ['MART',0xc58462,'#246657','#ffefce',0xf9a74d]
   ]
   function building(side,start,end,shopId,floors) {
+    slope=(bend(start)-bend(end))/(start-end)
+    shift=bend(start)-slope*start
+    shear.makeShear(0,0,0,0,slope,0).setPosition(shift,0,0)
     const width=start-end-.08, center=(start+end)/2
     const [name,wall,bg,fg,accent]=shops[shopId]
     const trim=pick([stone,0xdac6a8,0xe2c792,0xb2b8aa])
     const height=4.6+floors*3
-    const near=start>-28
-    const foreground=start> -10
+    const near=start>-28 && start<=14
+    const foreground=near && start> -10
     const x=d=>side*(7.2-d)
     function block(d,y,u,depth,h,w,c,g=box,glow=false,tilt=0,roll=0){
       solid(x(d),y,center+u,depth,h,w,c,g,glow,tilt,roll)
@@ -236,8 +245,9 @@ export function buildCity(scene) {
     spans.forEach(([a,b],i)=>building(side,a,b,ids[i],heights[i]))
     flush()
   }
+  shear.identity()
   for(let n=0;n<32;n++){
-    const x=(n%2?1:-1)*(22+random()*22), z=8-n*2.6
+    const z=8-n*2.6,x=bend(z)+(n%2?1:-1)*(25+random()*22)
     const height=14+random()*31
     solid(x,height*.5,z,7,height,6,pick([0x77859e,0x56728a,0x516982]))
     solid(x,height,z,4,3,3,steel)
@@ -254,5 +264,5 @@ export function buildCity(scene) {
   signs.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   signs.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
   city.add(new T.Mesh(signs,new T.MeshBasicMaterial({map:atlas,side:T.DoubleSide})))
-  return city
+  return blocks(city,-36)
 }

@@ -20,8 +20,12 @@ export function comic(renderer){
       float jump=max(max(distanceAt(v+dx),distanceAt(v-dx)),max(distanceAt(v+dy),distanceAt(v-dy)))-d;
       float edge=smoothstep(.025,.07,jump/d)*(1.-smoothstep(10.,42.,d));
       vec3 c=texture2D(paper,v).rgb;
+      vec3 bleed=(texture2D(paper,v+dx*4.).rgb+texture2D(paper,v-dx*4.).rgb+
+                  texture2D(paper,v+dy*4.).rgb+texture2D(paper,v-dy*4.).rgb)*.25;
+      c+=max(bleed-.64,0.)*.16;
       c=mix(vec3(dot(c,vec3(.25,.65,.10))),c,1.23);
       c=mix(c,vec3(.005,.026,.069),edge*.88);
+      c*=1.07-.34*dot(v-.5,v-.5);
       float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.934,77.86)))*4334.36);
       gl_FragColor=vec4(max(c+(.5-grain)*.013,vec3(.004,.012,.024)),1.);
       #include <colorspace_fragment>
