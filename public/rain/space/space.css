@@ -79,3 +79,6 @@ h1{font-size:34px;margin-bottom:12px}
 #joke{position:absolute;top:76px;left:50%;transform:translateX(-50%) rotate(-2deg);font:20px Comic;background:#fffdf4;border:2px solid var(--ink);border-radius:17px;box-shadow:0 3px var(--ink);z-index:2;padding:7px 14px;pointer-events:none;white-space:nowrap}
 #map.waiting:after{content:'Loading map…';position:absolute;left:50%;bottom:82px;transform:translateX(-50%);background:white;border-radius:20px;padding:3px 9px;z-index:500;pointer-events:none}
 @media(max-width:760px),(max-height:530px){#joke{top:55px;font-size:15px;padding:5px 9px}}
+#restart{flex:1;font:17px Comic;background:var(--sun);box-shadow:0 2px var(--ink)}
+#restart:hover{background:#ffdf6f}
+@media(max-width:760px),(max-height:530px){#restart{font-size:16px}}

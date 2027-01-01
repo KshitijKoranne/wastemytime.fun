@@ -10,7 +10,8 @@ const pi=Math.PI,rad=pi/180,clamp=x=>Math.min(1,Math.max(0,x))
 const fmt=x=>x.toLocaleString('en-US',{maximumSignificantDigits:3})
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const basis=new Matrix3(),hit=new Vector3()
-let w,h,r,x,y,lon=74,lat=21,land,drag,shot,frame,planet
+const start=[74,21]
+let w,h,r,x,y,lon,lat,land,drag,shot,frame,planet
 let cities,levels,local,city='',ocean=false,offline=false
 const search=$('#search'),matches=$('#matches')
 function showMap(open,focus=true){
@@ -301,8 +302,19 @@ function init(){
     const delta={ArrowRight:[5,0],ArrowLeft:[-5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key]
     if(delta){e.preventDefault();pick(lon+delta[0],lat+delta[1])}
   }
+  const restart=$('#restart')
+  restart.onclick=()=>{
+    drag=null
+    restart.form.reset()
+    matches.replaceChildren()
+    showMap(false)
+    pick(...start)
+    refresh()
+    restart.form.scrollTop=0
+  }
+  restart.disabled=false
+  aim(...start)
   refresh()
-  aim(lon,lat)
   new ResizeObserver(resize).observe(canvas)
   document.fonts.ready.then(()=>render())
 }
