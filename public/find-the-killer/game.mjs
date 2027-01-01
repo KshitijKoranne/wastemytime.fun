@@ -1,21 +1,24 @@
 import {makeCase} from './engine.mjs'
 import {setupRegister,resetRegister} from './register.mjs'
 
-import {clockPuzzle,keyPuzzle} from './locks.mjs'
+import {guestIndex,locked as sealed,unlockedCount,normalize,loadProgress} from './progress.mjs'
+import {clockPuzzle,keyPuzzle,clockEntry} from './locks.mjs'
 
 const $ = selector => document.querySelector(selector)
 const requested = Number(new URLSearchParams(location.search).get('case'))
 const caseNumber = Number.isInteger(requested) && requested>=1 && requested<=1024 ? requested : 1
 const {names,clues,answer,ending} = makeCase(caseNumber)
 const key = 'ashford-v2-'+caseNumber
-const state = {count:1,guess:'',hints:[],misses:0,mirror:false,dial:0,solved:false}
-try {Object.assign(state,JSON.parse(localStorage.getItem(key)))} catch {}
+let saved
+try {saved=JSON.parse(localStorage.getItem(key))} catch {}
+const state=loadProgress(saved,answer)
+const identify=guestIndex(names)
 const input = $('.field input')
 const evidence = $('#evidence')
 const message = $('#message')
-const matches = () => input.value.trim().replace(/\s+/g,' ').toLowerCase() === answer.toLowerCase()
+const matches = () => normalize(input.value) === normalize(answer)
 const safe=clockPuzzle(caseNumber), keys=keyPuzzle(caseNumber)
-const locked = i => (i===4 && !state.safe) || (i===8 && !state.keys) || (i===2 && !state.mirror) || (i===6 && state.dial!==3)
+const locked = i => sealed(state,i)
 const latest = () => state.count-1
 const save = () => {
   try {localStorage.setItem(key, JSON.stringify(state))} catch {}
@@ -57,7 +60,11 @@ function drawLock(card,i){
     card.querySelector('p').before(face)
     choices.innerHTML='<input aria-label="Time on the clock" inputmode="numeric" maxlength="5" placeholder="H:MM"><button>Open safe</button>'
     const time=choices.querySelector('input')
-    const submit=()=>attempt(time.value.replace(/[^0-9]/g,'').replace(/^0/,''))
+    const submit=()=>{
+      const entry=clockEntry(time.value)
+      if(entry)attempt(entry)
+      else error.textContent='Use a 12-hour time like 4:05 or 405.'
+    }
     time.onkeydown=e=>{if(e.key==='Enter')submit()}
     choices.querySelector('button').onclick=submit
   }else{
@@ -104,38 +111,53 @@ function render(){
 function update(){
   message.textContent=''
   state.guess=input.value
-  while(state.count<10 && !locked(latest()) && clues.slice(0,state.count).every(c=>c.test(input.value))){
-    addNote(state.count++)
-  }
-  const checks=clues.slice(0,state.count).map(c=>c.test(input.value))
+  const kind=identify(input.value)
+  const checks=clues.map(c=>c.test(input.value))
+  const count=unlockedCount(state,checks,kind)
+  while(state.count<count)addNote(state.count++)
   Array.from(evidence.children).forEach((card,index)=>{
     const i=latest()-index
-    const pass=i!==9&&!locked(i)&&checks[i]
+    const ready=kind==='full'||(kind==='first'&&clues[i].firstOnly)
+    const pass=ready&&i!==9&&!locked(i)&&checks[i]
     card.classList.toggle('pass',pass)
-    card.querySelector('span').textContent=i===9?'FINAL':locked(i)?'SEALED':pass?'✓ MATCH':input.value.trim()?'× NO MATCH':''
+    card.querySelector('span').textContent=i===9?'FINAL':locked(i)?'SEALED':!ready?'':pass?'✓ MATCH':'× NO MATCH'
   })
   const firstFail=checks.indexOf(false)
-  if(firstFail!==-1 && firstFail<latest() && input.value.trim()){
+  if(kind==='unknown'){
+    message.textContent='Use a name from the suspect list.'
+  }else if(kind==='first' && !locked(latest()) && firstFail!==-1 && !clues[firstFail].firstOnly){
+    message.textContent='Add the guest’s surname to check the full name.'
+  }else if((kind==='full'||kind==='first') && firstFail!==-1 && firstFail<latest()){
     message.textContent='Check clue '+(firstFail+1)+' again.'
   }
-  if(state.count===10 && checks.slice(0,9).every(Boolean)){
+  if(kind==='full' && state.count===10 && checks.slice(0,9).every(Boolean)){
     message.textContent='The final clue is yours to judge. Who did it?'
   }
   $('.field button').textContent=state.count===10?'Accuse':'Check'
   $('#hint').hidden=state.hints.includes(latest())
   save()
 }
-$('#hint').onclick=()=>{state.hints.push(latest());render();update()}
+$('#hint').onclick=()=>{
+  const entry=$('.choices input')?.value
+  state.hints.push(latest())
+  render()
+  if(entry) $('.choices input').value=entry
+  update()
+}
 input.oninput=update
 $('form').onsubmit=e=>{
   e.preventDefault()
   if(!input.value.trim()) {message.textContent='Enter a name or open the suspect list.';input.focus();return}
+  if(identify(input.value)==='partial'){message.textContent='Finish typing the guest’s name.';return}
+  if(identify(input.value)==='unknown'){
+    message.textContent='That name isn’t on the guest list.';return
+  }
   if(state.count<10 || locked(latest())){
     message.textContent=locked(latest())?'Solve the sealed clue below first.':'Try a name that matches clue '+(clues.slice(0,state.count).findIndex(c=>!c.test(input.value))+1)+'.'
     return
   }
-  if(!names.some(name=>name.toLowerCase()===input.value.trim().replace(/\s+/g,' ').toLowerCase())){
-    message.textContent='That name isn’t on the guest list.'; return
+  if(identify(input.value)!=='full'){
+    message.textContent='Enter a full name from the suspect list.';return
   }
   if(!matches()){
     state.misses++
@@ -155,7 +177,7 @@ function solve(){
   $('#next').href='?case='+(caseNumber%1024+1)
 }
 $('#share').onclick=async()=>{
-  const result='I cracked case '+caseNumber+' in Find the Killer with '+state.hints.length+' hints. Can you solve it? '+location.href
+  const result='I cracked case '+caseNumber+' in Find the Killer with '+state.hints.length+(state.hints.length===1?' hint':' hints')+'. Can you solve it? '+location.href
   try {await navigator.clipboard.writeText(result);$('#share').textContent='Copied!'}
   catch {window.prompt('Copy your result',result)}
 }

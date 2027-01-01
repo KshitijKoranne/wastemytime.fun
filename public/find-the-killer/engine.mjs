@@ -190,7 +190,7 @@ const endings = [
 ]
 
 function clue(check, text, hint, firstOnly = false) {
-  return {text, hint, test(name) {
+  return {text, hint, firstOnly, test(name) {
     const value = String(name ?? '').trim()
     if (!/^[A-Z]+(?:\s+[A-Z]+)?$/i.test(value)) return false
     const parts = read(value)

@@ -1,5 +1,7 @@
 import * as T from './three.module.js'
 
+import {crossedImpact,giantImpact} from './model.mjs'
+
 export function weather(scene){
   const max=2600
   const pos=new Float32Array(max*6)
@@ -50,13 +52,13 @@ export function weather(scene){
   big[0]=[-3.1,.04,4.8]
   big[1]=[-4.56,.43,5.5]
   big[2]=[-2.63,.86,2.2]
-  let hits=[],previous=-1,last=-1
+  let hits=[],previous=-1,last=-1,lastTime=-1
   function hit(x,z,t,r){
     hits.push({x,z,t,r})
   }
   return (t,age,size,water)=>{
     spray.count=rings.count=drops.count=0
-    if(size!==previous||age<last){hits=[];previous=size;last=-1}
+    if(size!==previous||age<last){hits=[];previous=size;last=-1;lastTime=-1}
     const count=size<.01?Math.min(max,Math.ceil(550+size*850000)):220
     lines.setDrawRange(0,count*2)
     const speed=Math.min(15,4+size*3300)
@@ -67,7 +69,9 @@ export function weather(scene){
       const j=i*6
       pos[j]=x+y*.075;pos[j+1]=y;pos[j+2]=z
       pos[j+3]=pos[j]-.026;pos[j+4]=y-.24-speed*.012;pos[j+5]=z
-      if(i<430 && y<.2 && water<.22) hit(x,z,t,.105)
+      // Generate one ring per ground crossing, independent of frame rate.
+      if(i<430 && lastTime>=0 && water<.22 && size===previous &&
+         Math.floor(f+t*speed/15)>Math.floor(f+lastTime*speed/15))hit(x,z,t,.105)
     }
     lines.attributes.position.needsUpdate=true
     if(size>=.01&&size<5){
@@ -79,18 +83,19 @@ export function weather(scene){
         const fall=age-delay
         if(fall<0)continue
         const u=fall%1.7
-        const y=water+radius+15-5*u-6*u*u
-        if(y>water+radius)put(drops,x,y,z,radius,radius*1.04,radius)
-        const impact=delay+Math.floor(fall/1.7)*1.7+1.2185
-        if(impact>last&&impact<=age)hit(x,z,t,Math.max(.16,Math.sqrt(size)*1.65))
+        const floor=Math.max(water,Math.abs(x)>3.6?.164:0)
+        const y=floor+radius+15-5*u-6*u*u
+        if(y>floor+radius)put(drops,x,y,z,radius,radius,radius)
+        if(crossedImpact(last,age,delay))hit(x,z,t,Math.max(.16,Math.sqrt(size)*1.65))
       }
     }
     if(size>=5){
-      const r=Math.min(29,2.5+11*Math.log10(size/5))
-      const u=Math.min(1,age/3)
+      const r=Math.min(size/2,29,2.5+11*Math.log10(size/5))
+      const u=Math.min(1,age/giantImpact)
       if(u<1)put(drops,0,r+(1-u*u)*(16+r*.82),-12,r,r,r)
-      if(last<3&&age>=3)for(let k=0;k<15;k++)hit(Math.random()*12-6,-12+Math.random()*6,t,5)
+      if(last<giantImpact&&age>=giantImpact)for(let k=0;k<15;k++)hit(Math.random()*12-6,-12+Math.random()*6,t,5)
     }
+    lastTime=t
     last=age
     hits=hits.filter(a=>t-a.t<Math.min(1.4,.33+a.r*.43)).slice(-440)
     for(const {x,z,t:start,r} of hits){

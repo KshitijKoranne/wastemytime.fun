@@ -10,6 +10,7 @@ const $=s=>document.querySelector(s)
 const canvas=$('#world'),input=$('#size'),unit=$('#unit'),slider=$('#slider')
 const pause=$('#pause'),sound=$('#sound')
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x))
+let dirty=true
 let size=.001,age=4,t=0,paused=false,drag=null,yaw=0,pitch=0
 let audio,gain,muted=true
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -59,7 +60,7 @@ sound.onclick=()=>{
 }
 function setPause(value){
   paused=value
-  for(const a of lens.getAnimations({subtree:true}))value?a.pause():a.play()
+  for(const a of [...lens.getAnimations({subtree:true}),...$('#effect').getAnimations()])value?a.pause():a.play()
   pause.title=paused?'Resume':'Pause'
   pause.setAttribute('aria-label',pause.title)
   pause.querySelector('path').setAttribute('d',paused?'M6 4l13 8L6 20z':'M8 5v14M16 5v14')
@@ -92,6 +93,7 @@ input.oninput=unit.onchange=refresh
 document.querySelectorAll('[data-mm]').forEach(btn=>btn.onclick=()=>setSize(Number(btn.dataset.mm)))
 function start(d){
   for(const a of lens.getAnimations({subtree:true}))a.cancel()
+  dirty=true
   size=d
   age=0
   yaw=pitch=0
@@ -106,12 +108,14 @@ canvas.onpointermove=e=>{
   if(!drag)return
   yaw=clamp(yaw+(e.clientX-drag[0])*.004,-1.55,1.55)
   pitch=clamp(pitch+(e.clientY-drag[1])*.004,-.6,1.21)
+  dirty=true
   drag=[e.clientX,e.clientY]
 }
 canvas.onlostpointercapture=()=>drag=null
 canvas.onkeydown=e=>{
   if(!e.key.startsWith('Arrow'))return
   e.preventDefault()
+  dirty=true
   yaw=clamp(yaw+({ArrowLeft:.08,ArrowRight:-.08}[e.key]||0),-1.55,1.55)
   pitch=clamp(pitch+({ArrowUp:.08,ArrowDown:-.08}[e.key]||0),-.6,1.21)
 }
@@ -129,7 +133,7 @@ function run(){
   buildCity(scene)
   street(scene)
   const actors=buildActors(scene),rain=weather(scene),reflect=wetRoad(scene,camera,renderer),draw=comic(renderer)
-  let dirty=true,previous=performance.now()
+  let previous=performance.now()
   const resize=()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight
     renderer.setPixelRatio(Math.min(1.6,devicePixelRatio,Math.sqrt(1850000/(w*h))))
@@ -155,7 +159,7 @@ function run(){
       const bob=motion*ride*Math.sin(t*2.55)
       const contact=huge?4.73:1.37
       if(size>=.06&&age>=contact&&age-dt<contact)splash()
-      if(gain&&!muted&&huge&&age<7)gain.gain.setTargetAtTime(.18+.47*surge,audio.currentTime,.065)
+      if(gain&&!muted&&!paused&&!document.hidden&&huge&&age<7)gain.gain.setTargetAtTime(.38+.27*surge,audio.currentTime,.065)
       camera.position.set(-4.4+ride*3.8,1.76+Math.max(0,water-1.05)+bob*.23+surge*.38,9+ride*4.8)
       camera.rotation.set(clamp(.015+pitch+tilt-.1*ride+motion*surge*.23,-.8,1.47),-.215+yaw+ride*.28,motion*(ride*.07*Math.cos(t*1.8)+surge*.33))
       actors(t,dt,size,water,surge)

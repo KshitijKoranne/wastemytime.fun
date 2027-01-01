@@ -117,3 +117,5 @@ html:has(#register[open]) { overflow: hidden }
   font-size: 14px;
 }
 #register .reg-filter input { margin: 0; width: 17px; height: 17px; accent-color: var(--stamp); cursor: pointer }
+#register [data-count]{color:#655e52;font-size:13px}
+@media(max-width:380px){#register .reg-filter:not([hidden]){font-size:12px;gap:4px}#register [data-count]{font-size:12px}}

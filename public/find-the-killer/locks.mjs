@@ -18,3 +18,9 @@ export function keyPuzzle(n){
     answer:c
   }
 }
+
+// Allow compact input on phone number pads as well as H:MM and HH:MM.
+export function clockEntry(value){
+  const match=/^(0?[1-9]|1[0-2]):?([0-5]\d)$/.exec(value.trim())
+  return match ? Number(match[1])+match[2] : null
+}

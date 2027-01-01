@@ -14,6 +14,17 @@ function matcher(query) {
   return q.includes(' ') ? name => pattern.test(name) : name => name.split(' ').some(word => pattern.test(word))
 }
 
+export function registerView(pool, crossed, query, removed, page, size) {
+  const filtered = pool.filter(matcher(query))
+  const results = filtered.filter(name => crossed.has(name) === removed)
+  const start = Math.max(0, Math.min(page, Math.ceil(results.length / size) - 1)) * size
+  const remaining = removed ? filtered.length - results.length : results.length
+  return {
+    results, start, remaining, removedCount: filtered.length - remaining,
+    visible: results.slice(start, start + size)
+  }
+}
+
 const icon = path => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 const close = icon('M6 6l12 12M18 6L6 18')
 const undo = icon('M8 4L3 9l5 5M4 9h10a6 6 0 010 12h-3')
@@ -27,7 +38,7 @@ export function setupRegister({ names, dialog, onPick, caseNumber, getClue = () 
     const saved = JSON.parse(localStorage.getItem(key(caseNumber)))
     if (saved) {
       crossed = new Set(guests.filter(name => saved.crossed.includes(name)))
-      history = saved.history
+      history = Array.isArray(saved.history) ? saved.history.filter(a=>Array.isArray(a?.group)&&typeof a.restore==="boolean").slice(-25) : []
     }
   } catch { /* Storage may be disabled */ }
 
@@ -43,7 +54,7 @@ export function setupRegister({ names, dialog, onPick, caseNumber, getClue = () 
       <input type="search" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search names" aria-label="Search names" aria-describedby="reg-tip">
     </label>
     <div id="reg-tip">Use <b>?</b> for one letter or <b>*</b> for any number. Try <b>M??? *</b></div>
-    <label class="reg-filter"><input type="checkbox"> Match earlier clues</label>
+    <label class="reg-filter"><input type="checkbox"> Match earlier clues <span data-count></span></label>
     <div class="reg-tabs">
       <button data-live></button><button data-removed></button>
       <button data-undo>${undo} Undo</button>
@@ -64,19 +75,19 @@ export function setupRegister({ names, dialog, onPick, caseNumber, getClue = () 
   const all = find('[data-all]'), back = find('[data-undo]')
 
   function draw() {
-    const matches = matcher(search.value)
     const pool = filter.checked ? earlier : guests
-    results = pool.filter(name => crossed.has(name) === removed && matches(name))
     const columns = rows.clientWidth >= 490 ? 2 : 1
     const available = window.innerHeight - (dialog.scrollHeight - rows.offsetHeight) - 40
     const perColumn = Math.max(4, Math.min(10, Math.floor(available / 42)))
     const size = columns * perColumn
-    page = Math.max(0, Math.min(page, Math.ceil(results.length / size) - 1))
-    const start = page * size
+    const view = registerView(pool, crossed, search.value, removed, page, size)
+    const {start,remaining,removedCount}=view
+    results=view.results
+    page=start/size
     rows.style.gridTemplateRows = 'repeat(' + perColumn + ',42px)'
     rows.style.gridTemplateColumns = 'repeat(' + columns + ',minmax(0,1fr))'
     rows.replaceChildren()
-    for (const name of results.slice(start, start + size)) {
+    for (const name of view.visible) {
       const row = document.createElement('div')
       row.className = 'reg-row'
       const pick = document.createElement('button')
@@ -100,12 +111,12 @@ export function setupRegister({ names, dialog, onPick, caseNumber, getClue = () 
     if (!results.length) {
       const message = document.createElement('div')
       message.className = 'reg-empty'
-      message.textContent = search.value.trim() ? 'No matches here. Try a shorter search.'
-        : removed ? 'No names crossed out yet.' : 'Everyone is crossed out. Undo or restore a name.'
+      message.textContent = remaining + removedCount === 0 ? 'No matches. Try a shorter search or clear the filter.'
+        : removed ? 'No matching names crossed out.' : 'All matches are crossed out. Undo or restore a name.'
       rows.append(message)
     }
-    live.textContent = 'Remaining (' + format(guests.length - crossed.size) + ')'
-    out.textContent = 'Crossed out (' + format(crossed.size) + ')'
+    live.textContent = 'Remaining (' + format(remaining) + ')'
+    out.textContent = 'Crossed out (' + format(removedCount) + ')'
     live.setAttribute('aria-pressed', !removed)
     out.setAttribute('aria-pressed', removed)
     back.disabled = !history.length
@@ -139,7 +150,8 @@ export function setupRegister({ names, dialog, onPick, caseNumber, getClue = () 
   live.onclick = () => { removed = false; page = 0; draw() }
   out.onclick = () => { removed = true; page = 0; draw() }
   search.oninput = () => { page = 0; draw() }
-  filter.onchange = () => { page = 0; draw() }
+  let matchEarlier = true
+  filter.onchange = () => { matchEarlier=filter.checked; page = 0; draw() }
   find('[data-prev]').onclick = () => { page--; draw() }
   find('[data-next]').onclick = () => { page++; draw() }
   find('[data-close]').onclick = () => dialog.close()
@@ -154,7 +166,8 @@ export function setupRegister({ names, dialog, onPick, caseNumber, getClue = () 
     find('.reg-clue').textContent = getClue()
     earlier = guests.filter(name => matchesEarlier(name))
     filter.parentElement.hidden = earlier.length === guests.length
-    filter.checked = !filter.parentElement.hidden
+    find('[data-count]').textContent = '(' + format(earlier.length) + ' of ' + format(guests.length) + ')'
+    filter.checked = matchEarlier && !filter.parentElement.hidden
     search.value = ""
     page = 0
     removed = false
