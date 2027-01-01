@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Who Left the Sky On? · Waste My Time</title>
+<meta name="description" content="Stand on a rainy street. Turn the drops up to a kilometre. Bring an umbrella.">
+<meta property="og:image" content="https://wastemytime.fun/rain/poster.webp">
+<link rel="icon" href="/clock.svg">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/rain/rain.css">
+<body>
+<main>
+<canvas id="world" tabindex="0" aria-label="Rainy street. Drag or use arrow keys to look around."></canvas>
+<div id="wash"></div>
+<div id="loading">Opening the sky…</div>
+<a class="brand" href="/">WASTE MY TIME<img src="/clock.svg" alt=".">FUN</a>
+<div id="effect" role="status"></div>
+<div id="controls">
+<button id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<button id="sound" aria-label="Turn on rain sounds" title="Turn on rain sounds"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 10l5 5m0-5-5 5"/></svg></button>
+<button id="reset" title="Reset weather and view" aria-label="Reset weather and view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg></button>
+<span id="guide">Drag to look around</span>
+</div>
+</main>
+<form>
+<div class="top"><h1>Who Left the <br>Sky On?</h1><button type="button" id="about" aria-label="About raindrops">?</button></div>
+<label for="size">Raindrop diameter</label>
+<div class="row">
+<input id="size" type="number" min="0.1" max="1000000" step="any" value="1" required inputmode="decimal">
+<select id="unit" aria-label="Diameter unit"><option value="1">mm</option><option value="10">cm</option><option value="1000">m</option><option value="1000000">km</option></select>
+</div>
+<input type="range" min="-100" max="600" step="1" value="0" id="slider" aria-label="Raindrop size">
+<div class="presets"><button type="button" data-mm="1">1 mm</button><button type="button" data-mm="100">10 cm</button><button type="button" data-mm="1000">1 m</button><button type="button" data-mm="1000000">1 km</button></div>
+<div class="readout"><svg viewBox="0 0 28 34"><path fill="#4fc9ff" d="M14 2Q2 17 2 21a12 12 0 0 0 24 0Q26 17 14 2Z"/><path stroke="white" d="M7 20q-1 4 3 6"/></svg><div><strong id="scale"></strong><span id="volume"></span></div></div>
+<button id="go">Make it rain!</button>
+</form>
+<dialog><h2>How big is a drop?</h2>
+<p>This street starts at 1 mm. Real drops usually break apart by about 6 mm. Here, you can turn off the rules of nature.</p>
+<p>Water per drop is calculated for a sphere. The splash, flood and camera ride are comic exaggerations. Huge drops are shown at a reduced scale to fit the street.</p>
+<p><a href="https://gpm.nasa.gov/resources/faq/how-big-can-raindrop-get" target="_blank" rel="noopener">Read NASA’s explanation ↗</a></p>
+<button id="close">Back to the rain</button></dialog>
+<script src="/time.js"></script>
+<script type="module" src="/rain/main.js"></script>
+</body></html>

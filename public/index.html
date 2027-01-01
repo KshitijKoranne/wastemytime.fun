@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Waste My Time</title>
-<meta name="description" content="Little games by Kshitij. Start with Find the Killer, a murder mystery in ten clues.">
-<meta property="og:image" content="https://wastemytime.fun/find-the-killer/poster.webp">
+<meta name="description" content="Little games by Kshitij. Make it rain or solve a murder mystery.">
+<meta property="og:image" content="https://wastemytime.fun/rain/poster.webp">
 <link rel="icon" href="/clock.svg">
 <link rel="stylesheet" href="/base.css">
 <style>
@@ -17,18 +17,22 @@ p{font-size:19px;margin:10px 0 42px}
 .tile img{display:block;width:100%;aspect-ratio:1.5;border-radius:16px}
 .tile:hover,.tile:focus-visible{transform:translateY(-5px) rotate(-1deg);box-shadow:0 9px #171411}
 .tile:active{transform:translateY(3px);box-shadow:0 1px #171411}
-aside{position:absolute;left:104%;top:24%;font:28px Hand;white-space:nowrap;color:#181716;transform:rotate(7deg)}
-aside svg{display:block;width:110px;transform:translate(-15px,-4px)}
+#rain{overflow:hidden}
+#rain:after{content:"";position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(110deg,transparent 0 22px,#fff8 23px,transparent 24px 50px);mask-image:repeating-linear-gradient(175deg,#000 0 25px,transparent 30px 90px);transition:opacity .2s}
+#rain:hover:after,#rain:focus-visible:after{opacity:.65;animation:shower .5s linear infinite}
+@keyframes shower{to{mask-position:0 180px;background-position:-106px 0}}
+@media(prefers-reduced-motion:reduce){#rain:after{display:none}}
 .time{position:absolute;right:20px;top:16px;font-size:14px;display:flex;align-items:center;gap:7px}
 time{font-variant-numeric:tabular-nums;font-weight:600}
-@media(max-width:900px){aside{top:107%;left:57%;transform:rotate(-6deg)}aside svg{position:absolute;right:95%;top:-12px;width:70px;transform:scaleY(-1) rotate(-43deg)}.time{font-size:13px;right:14px;top:12px}}
+@media(max-width:900px){.time{font-size:13px;right:14px;top:12px}}
+@media(min-width:800px){.tile{width:min(46%,510px)}}
 </style>
 <main>
-<h1><span class="brand">WASTEMYTIME<img src="/clock.svg" alt=".">FUN</span></h1>
+<h1><span class="brand">WASTE MY TIME<img src="/clock.svg" alt=".">FUN</span></h1>
 <p>little games by Kshitij</p>
 <div class="gallery">
-<a class="tile" href="/find-the-killer/"><img src="/find-the-killer/poster.webp" alt="Find the Killer"><aside aria-hidden="true">play this!
-<svg viewBox="0 0 110 52" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M95 4 Q85 47 8 36 M26 22 Q17 30 7 36 L27 47"/></svg></aside></a>
+<a class="tile" id="rain" href="/rain/"><img src="/rain/poster.webp" alt="Who Left the Sky On?"></a>
+<a class="tile" href="/find-the-killer/"><img src="/find-the-killer/poster.webp" alt="Find the Killer"></a>
 </div>
 </main>
 <div class="time">Time wasted <time>00:00</time></div>
