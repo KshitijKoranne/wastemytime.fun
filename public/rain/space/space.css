@@ -1,0 +1,20 @@
+body{background:#090e2c}
+main{background:radial-gradient(ellipse at 25% 60%,#253972,transparent 66%),radial-gradient(ellipse at 85% 10%,#35235e,transparent 62%)}
+#orbit{position:absolute;inset:0 calc(315px + 4vw) 0 0;overflow:hidden}
+#earth,#art{position:absolute;width:100%;height:100%;inset:0}
+#earth{touch-action:none;cursor:grab}
+#earth:active{cursor:grabbing}
+#art,#target,#report{pointer-events:none}
+#target,#report{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:white;text-shadow:0 2px 3px #020820;width:96%;font-weight:600}
+#target{top:12%;font:clamp(18px,3vh,28px) Comic;color:#ffda53}
+#report{bottom:4%;font-size:clamp(13px,2.15vh,18px)}
+#report b{display:block;font:clamp(19px,3.4vh,33px) Comic;color:#ffda53}
+.row b{font:25px Comic}
+#volume{font:23px Comic}
+dialog a{color:#155498}
+@media(max-width:760px){#orbit{right:0}#target{top:13%;font-size:18px}#report{bottom:2%;font-size:13px}#report b{font-size:18px}#volume{font-size:17px}.row b{font-size:18px}}
+@media(orientation:landscape) and (max-height:530px){#orbit{right:260px}#target{top:17%;font-size:16px}#report{font-size:12px;bottom:1%}#report b{font-size:16px}#volume{font-size:17px}}
+.presets button{font-size:12px}
+#go:disabled{opacity:.6;cursor:default}
+@media(max-height:670px){#target{top:max(54px,12%);font-size:15px}#report{bottom:1%;font-size:12px}#report b{font-size:16px}}
+@media(max-width:355px){.presets button{font-size:11px}}

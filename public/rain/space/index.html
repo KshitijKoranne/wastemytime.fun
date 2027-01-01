@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Space rain · Who Left the Sky On? · Waste My Time</title>
+<meta name="description" content="Stand on a rainy street. Turn the drops up to a kilometre. Or switch to space and soak Earth.">
+<meta property="og:image" content="https://wastemytime.fun/rain/poster.webp">
+<link rel="icon" href="/clock.svg">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/rain/rain.css">
+<link rel="stylesheet" href="/rain/space/space.css">
+<body>
+<main>
+<div id="orbit">
+<canvas id="earth" tabindex="0" aria-label="Earth. Drag to rotate, tap to aim or use the arrow keys."></canvas>
+<canvas id="art" aria-hidden="true"></canvas>
+<div id="target"></div>
+<div id="report" role="status"></div>
+</div>
+<a class="brand" href="/">WASTE MY TIME<img src="/clock.svg" alt=".">FUN</a>
+</main>
+<form>
+<div class="top"><h1>Who Left the <br>Sky On?</h1><button type="button" id="about" aria-label="About space rain">?</button></div>
+<nav class="views" aria-label="Rain view"><a href="/rain/">Street</a><a href="/rain/space/" aria-current="page">Space</a></nav>
+<label for="size">Raindrop diameter</label>
+<div class="row"><input id="size" type="number" min="1" max="1000" step="any" value="100" required inputmode="decimal"><b>km</b></div>
+<input type="range" min="0" max="300" step="1" value="200" id="slider" aria-label="Raindrop size">
+<div class="presets"><button type="button">1 km</button><button type="button">10 km</button><button type="button">100 km</button><button type="button">1,000 km</button></div>
+<div class="readout"><div><strong id="volume"></strong><span>of water in one drop</span></div></div>
+<button id="go">Drop it!</button>
+</form>
+<dialog><h2>One drop from orbit</h2>
+<p>Drag Earth to spin it, tap a spot to centre it or aim with the arrow keys. Choose a diameter from 1 to 1,000 km and let go of the sky.</p>
+<p>Imagine pouring a sphere of water onto a smooth Earth with a radius of 6,371 km. The blue circle shows how much surface that water could cover in a layer 10 metres deep. Small impacts appear in a magnified circle. Once it covers Earth, the layer gets deeper.</p>
+<p>This is a volume comparison. It ignores terrain, gravity-driven flow, evaporation and the atmosphere. The falling drop, splash and timing are exaggerated.</p>
+<p>Coastlines and approximate targets from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+<button id="close">Back to orbit</button></dialog>
+<script src="/time.js"></script>
+<script type="module" src="/rain/space/space.js"></script>
+</body></html>
