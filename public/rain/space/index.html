@@ -4,17 +4,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>Space rain · Who Left the Sky On? · Waste My Time</title>
-<meta name="description" content="Stand on a rainy street. Turn the drops up to a kilometre. Or switch to space and soak Earth.">
+<meta name="description" content="Drop a kilometre-wide raindrop over your city. Explore local rain totals and see the ocean rise from space.">
 <meta property="og:image" content="https://wastemytime.fun/rain/poster.webp">
 <link rel="icon" href="/clock.svg">
 <link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/rain/rain.css">
+<link rel="stylesheet" href="/rain/space/leaflet/leaflet.css">
 <link rel="stylesheet" href="/rain/space/space.css">
 <body>
 <main>
 <div id="orbit">
 <canvas id="earth" tabindex="0" aria-label="Earth. Drag to rotate, tap to aim or use the arrow keys."></canvas>
 <canvas id="art" aria-hidden="true"></canvas>
+<div id="map" hidden></div><div id="joke" hidden></div><div id="hint" hidden></div>
+<button id="view">Local map</button>
 <div id="target"></div>
 <div id="report" role="status"></div>
 </div>
@@ -23,19 +26,34 @@
 <form>
 <div class="top"><h1>Who Left the <br>Sky On?</h1><button type="button" id="about" aria-label="About space rain">?</button></div>
 <nav class="views" aria-label="Rain view"><a href="/rain/">Street</a><a href="/rain/space/" aria-current="page">Space</a></nav>
+<section id="setup">
+<div id="searchBox"><input id="search" type="search" placeholder="Find a city…" aria-label="Find a city" autocomplete="off"><div id="matches" hidden></div></div>
 <label for="size">Raindrop diameter</label>
 <div class="row"><input id="size" type="number" min="1" max="1000" step="any" value="100" required inputmode="decimal"><b>km</b></div>
 <input type="range" min="0" max="300" step="1" value="200" id="slider" aria-label="Raindrop size">
 <div class="presets"><button type="button">1 km</button><button type="button">10 km</button><button type="button">100 km</button><button type="button">1,000 km</button></div>
-<div class="readout"><div><strong id="volume"></strong><span>of water in one drop</span></div></div>
+<div class="options">
+<label>Rain spread <output id="width"></output><input type="range" id="spread" min="1" max="30" value="12"></label>
+<label>Entry speed <output id="velocity"></output><input type="range" id="speed" min="1" max="30" value="8"></label>
+</div>
+<div class="readout"><strong id="volume"></strong> of water</div>
+</section>
+<section id="results" hidden>
+<h2 id="where"></h2>
+<div id="layers"><button type="button" id="rain">Downpour</button><button type="button" id="sea">Oceans</button></div>
+<div id="stats"></div>
+<button type="button" id="edit">Change settings</button>
+</section>
 <button id="go">Drop it!</button>
 </form>
-<dialog><h2>One drop from orbit</h2>
-<p>Drag Earth to spin it, tap a spot to centre it or aim with the arrow keys. Choose a diameter from 1 to 1,000 km and let go of the sky.</p>
-<p>Imagine pouring a sphere of water onto a smooth Earth with a radius of 6,371 km. The blue circle shows how much surface that water could cover in a layer 10 metres deep. Small impacts appear in a magnified circle. Once it covers Earth, the layer gets deeper.</p>
-<p>This is a volume comparison. It ignores terrain, gravity-driven flow, evaporation and the atmosphere. The falling drop, splash and timing are exaggerated.</p>
-<p>Coastlines and approximate targets from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+<dialog><h2>What if it held together?</h2>
+<p>Search for a city, spin the globe or tap the local map. Rain spread sets the width of the shower in drop diameters. Entry speed sets the incoming kinetic energy and animation speed.</p>
+<p><b>Downpour.</b> Imagine a sphere of water breaking into rain. The centre gets twice the average, tapering to zero at the edge. This shows accumulated rainfall before drainage, not standing flood depth. The inset magnifies small showers.</p>
+<p><b>Oceans.</b> What if all that water eventually reached the sea? We fill ocean-connected terrain in elevation bands on a 0.2° grid, about 22 km at the equator. Cyan marks newly reached cells. Small rises can be below the map resolution.</p>
+<p>Real entries would fragment, heat up and vaporise. We ignore those losses, waves, weather, defences and terrain below grid scale. Energy is calculated separately from water coverage. This toy cannot forecast damage.</p>
+<p>Relief from <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">NOAA ETOPO1</a>. Places and borders from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Local tiles by <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
 <button id="close">Back to orbit</button></dialog>
 <script src="/time.js"></script>
+<script src="/rain/space/leaflet/leaflet.js"></script>
 <script type="module" src="/rain/space/space.js"></script>
 </body></html>
