@@ -1,26 +1,48 @@
-export function wave(number, score = 0) {
-  const cols = number < 4 ? 8 : number < 6 ? 10 : 14
-  const rows = cols + (cols === 14 ? 6 : 3)
-  const total = 2 ** (number - 1)
-  const game = {
-    number, score, cols, rows, total, left:total, spawned:0,
-    queen:{x:Math.floor(cols/2), y:rows-1}, route:[], pawns:[],
-    focus:3, streak:0, best:0, time:0, result:null
-  }
-  const depth = Math.min(Math.ceil(total/cols), Math.floor(rows*.45))
-  for (let y=depth-1; y>=0; y--) spawn(game,y)
-  return game
+export function countFor(number){
+  return Math.min(16,3+Math.floor(number*.75))
 }
 
-function spawn(g,y) {
-  const amount = Math.min(g.cols,g.total-g.spawned)
-  for (let i=0;i<amount;i++) {
-    const x = amount===1 ? g.queen.x : Math.floor((i+.5)*g.cols/amount)
-    const id = g.spawned++
-    const variation = ((x*17 + g.number*7)%13)/12
-    const speed = (.55 + .09*g.number) * (.78 + variation*.44)
-    g.pawns.push({x,y,speed,id})
+export function wave(number, score = 0) {
+  const total=countFor(number)
+  // Shuffle a repeatable set of starting squares so retrying keeps the puzzle.
+  let seed=Math.imul(number,2654435761)
+  function random(){
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0
+    return seed/4294967296
   }
+  const depth=number<4 ? 3 : number<9 ? 4 : 5
+  const squares=Array.from({length:8*depth},(_,i)=>({x:i%8,y:1+Math.floor(i/8)}))
+  const pawns=[]
+  for(let i=0;i<total;i++){
+    const [p]=squares.splice(Math.floor(random()*squares.length),1)
+    pawns.push(p)
+  }
+  return {
+    number,score,total,left:total,cols:8,rows:8,pawns,
+    queen:{x:3,y:7},route:[],focus:3,streak:0,best:0,time:0,result:null,
+    next:1.2,interval:Math.max(.34,1.1-number*.055),step:null
+  }
+}
+
+function advance(g){
+  // Rotate the queue. A blocked pawn waits for its file to clear.
+  if(!g.step && g.time>=g.next){
+    const p=g.pawns.find(p=>!g.pawns.some(other=>other.x===p.x && other.y===p.y+1)
+      && !(g.queen.x===p.x && g.queen.y===p.y+1))
+    g.next=g.time+g.interval
+    if(p)g.step={pawn:p,start:g.time,progress:0}
+  }
+  if(!g.step)return
+  const s=g.step
+  const t=Math.min(1,(g.time-s.start)/.22)
+  s.progress=t*t*(3-2*t)
+  if(s.progress<1)return
+  const p=s.pawn
+  g.step=null
+  if(g.queen.x===p.x && g.queen.y===p.y+1)return
+  p.y++
+  g.pawns.splice(g.pawns.indexOf(p),1)
+  g.pawns.push(p)
 }
 
 // A tap off the queen's lines takes a diagonal followed by a straight move.
@@ -66,17 +88,19 @@ export function tick(g,seconds,onHit=()=>{}) {
         }
       }
     }
+    advance(g)
     for (let i=g.pawns.length-1;i>=0;i--) {
       const p = g.pawns[i]
-      p.y += elapsed*p.speed
-      if (Math.hypot(p.x-q.x,p.y-q.y)<.69) {
+      const y=p.y+(g.step?.pawn===p ? g.step.progress : 0)
+      if (Math.hypot(p.x-q.x,y-q.y)<.69) {
+        if(g.step?.pawn===p)g.step=null
         g.pawns.splice(i,1)
         g.left--
         if (end) g.streak++
         else g.streak = 1
         g.best = Math.max(g.best,g.streak)
         g.score += 10*Math.min(10,g.streak)
-        onHit(p,g.streak)
+        onHit({x:p.x,y},g.streak)
       } else if (p.y>=g.rows-1) {
         g.result='lost'
         g.breach=p
@@ -84,6 +108,5 @@ export function tick(g,seconds,onHit=()=>{}) {
       }
     }
     if (!g.left) g.result='won'
-    if (g.spawned<g.total && g.pawns.every(p=>p.y>=1)) spawn(g,0)
   }
 }

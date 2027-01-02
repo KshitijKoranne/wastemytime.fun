@@ -1,4 +1,4 @@
-import {wave,dash,tick} from './engine.mjs'
+import {wave,dash,tick,countFor} from './engine.mjs'
 import {display} from './view.mjs'
 
 const $=selector=>document.querySelector(selector)
@@ -23,8 +23,8 @@ function load(number, score){
 function render(now){
   view.draw(aim,now)
   const status=now<comboUntil ? combo+" in one sweep!" :
-    !running ? 'Tap a pawn to start wave '+game.number :
-    game.pawns.some(p=>p.y>=game.rows-4) ? 'Defend the red line!' : 'Sweep through multiple pawns for bonus points.'
+    !running ? 'Tap a pawn to start · Wave '+game.number :
+    game.pawns.some(p=>p.y>=6) ? 'Defend rank 1!' : 'Sweep through multiple pawns for bonus points.'
   if($('#status').textContent!==status)$('#status').textContent=status
   $('#count').textContent=game.left
   $('#score').textContent=game.score.toLocaleString()
@@ -46,7 +46,7 @@ function loop(now){
     const won=game.result==='won'
     const earned=game.score-initialScore
     show(won?'Wave '+game.number+' cleared':'A pawn got through',
-      (won?'Next wave · '+game.total*2+' pawns':'The red line fell on wave '+game.number)+
+      (won?'Next wave · '+countFor(game.number+1)+' pawns':'A pawn reached rank 1 on wave '+game.number)+
       '\n\n'+(game.total-game.left)+' captured · '+earned+' points\nBest sweep · '+game.best+' in one move',
       won?'Next wave':'Retry wave',()=>begin(won?game.number+1:game.number,won?game.score:initialScore))
   } else if(running)frame=requestAnimationFrame(loop)
@@ -84,7 +84,7 @@ modal.onclose=()=>action()
 $('#reset').onclick=()=>{action=()=>begin()}
 $('#pause').onclick=()=>show('Paused','Wave '+game.number+' · '+game.left+' left','Resume',resume)
 $('#help').onclick=()=>show('How to play',
-  'Stop every pawn before it reaches the red row. Each wave waits for your first move.\n\nTap a square or hold and drag to preview. The queen sweeps through every pawn in her path. She moves diagonally first, then straight if needed.\n\nTap Slow time to switch it on or off. You have 3 seconds per wave.\n\nKeyboard · Arrows to aim, Enter to move, Space to slow time, Esc to pause.',
+  'Stop every pawn before it reaches rank 1 (the bottom row). Pawns take turns moving one square at a time.\n\nTap a square or hold and drag to preview. The queen sweeps through every pawn in her path. She moves diagonally first, then straight if needed.\n\nTap Slow time to switch it on or off. You have 3 seconds per wave.\n\nKeyboard · Arrows to aim, Enter to move, Space to slow time, Esc to pause.',
   'Got it',resume)
 $('#slow').onclick=()=>{game.focusActive=!game.focusActive;render(performance.now())}
 document.addEventListener('visibilitychange',()=>{

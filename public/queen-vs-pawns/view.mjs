@@ -7,21 +7,21 @@ function piece(queen) {
   sprite.height=160
   const c=sprite.getContext('2d')
   c.translate(60,143)
-  const tones=queen ? ['#984507','#ffd059','#ffffdd','#ffd362','#b3620b','#ffdc78'] :
-    ['#060e26','#294578','#719ee6','#293e79','#070f2c','#4466ac']
+  const tones=queen ? ['#795531','#eed7ab','#fffef5','#fff7de','#bb9763','#fff5ce'] :
+    ['#100f0f','#312b26','#70665c','#302d29','#0f100e','#50483d']
   const metal=c.createLinearGradient(-40,0,40,0)
   tones.forEach((color,i)=>metal.addColorStop(i/5,color))
   function shape(d,fill=metal){
     const outline=new Path2D(d)
     c.fillStyle=fill
     c.fill(outline)
-    c.strokeStyle=queen?'#844315':'#070e24'
+    c.strokeStyle=queen?'#46301e':'#100e0c'
     c.lineWidth=2
     c.stroke(outline)
   }
   function ball(x,y,r){
     const gloss=c.createRadialGradient(x-r*.36,y-r*.48,1,x,y,r)
-    gloss.addColorStop(0,queen?'#fff':'#bcdcff')
+    gloss.addColorStop(0,queen?'#fff':'#afa79d')
     gloss.addColorStop(.32,tones[3])
     gloss.addColorStop(.85,tones[4])
     gloss.addColorStop(1,tones[5])
@@ -52,55 +52,50 @@ export function display(canvas){
   const floor=document.createElement('canvas')
   const ctx=floor.getContext('2d')
   let width,height,dx,dy,g,trail=[],hits=[]
-  const scale=y=>.79+.21*(y+.5)/g.rows
-  const X=(x,y)=>width/2+(x+.5-g.cols/2)*dx*scale(y)
-  const Y=y=>height*.07+(y+.5)*dy
-  function square(x,y,color){
-    ctx.fillStyle=color
-    ctx.beginPath()
-    for(const [u,v] of [[x-.5,y-.5],[x+.5,y-.5],[x+.5,y+.5],[x-.5,y+.5]]) ctx.lineTo(X(u,v),Y(v))
-    ctx.closePath()
-    ctx.fill()
-    ctx.strokeStyle=color
-    ctx.lineWidth=.6
-    ctx.stroke()
-  }
+  const X=x=>width/2+(x-3.5)*dx
+  const Y=y=>X(y)
   function resize(){
     if(!g)return
     const ratio=Math.min(devicePixelRatio,2)
     floor.width=canvas.width=width=Math.round(canvas.clientWidth*ratio)
-    floor.height=canvas.height=height=Math.round(canvas.clientHeight*ratio)
-    dx=width*.96/g.cols
-    dy=height*.88/g.rows
-    ctx.shadowColor='#ff313e'
-    ctx.shadowBlur=dy*.55
-    ctx.fillStyle='#ff525c'
-    ctx.fillRect(width*.02,Y(g.rows-.5),width*.96,dy*.13)
-    ctx.shadowBlur=0
-    for(let y=0;y<g.rows;y++)for(let x=0;x<g.cols;x++){
-      const dark=(x+y)%2
-      square(x,y,y===g.rows-1 ? dark?'#ad233e':'#ff5860' : dark?'#52688d':'#d2e1f3')
-    }
-    const wash=ctx.createLinearGradient(0,0,0,height)
-    wash.addColorStop(0,'#4472d04a')
-    wash.addColorStop(1,'#fff0')
-    ctx.globalCompositeOperation="source-atop"
-    ctx.fillStyle=wash
+    floor.height=canvas.height=height=width
+    dx=dy=width/8.8
+    const wood=ctx.createLinearGradient(0,0,width,height)
+    for(const [i,color] of ['#a36a42','#603923','#895633','#54311e','#976441'].entries())
+      wood.addColorStop(i/4,color)
+    ctx.fillStyle=wood
     ctx.fillRect(0,0,width,height)
+    ctx.strokeStyle='#efcb9255'
+    ctx.lineWidth=width*.003
+    ctx.strokeRect(width*.01,width*.01,width*.98,width*.98)
+    ctx.strokeStyle='#351e13'
+    ctx.lineWidth=width*.007
+    ctx.strokeRect(X(-.5),Y(-.5),8*dx,8*dy)
+    ctx.textAlign='center'
+    ctx.textBaseline='middle'
+    ctx.font='bold '+dx*.235+'px Georgia,serif'
+    for(let x=0;x<8;x++){
+      for(let y=0;y<8;y++){
+        ctx.fillStyle=(x+y)%2?'#74916a':'#f5e7c6'
+        ctx.fillRect(X(x-.5),Y(y-.5),dx+.5,dy+.5)
+      }
+      ctx.fillStyle='#ffedc7'
+      for(const edge of [-.7,7.7]){
+        ctx.fillText('abcdefgh'[x],X(x),Y(edge))
+        ctx.fillText(8-x,X(edge),Y(x))
+      }
+    }
   }
   new ResizeObserver(()=>{resize();draw(null,performance.now())}).observe(canvas)
   function target(event){
     const rect=canvas.getBoundingClientRect()
-    const y=((event.clientY-rect.top)/rect.height*height-height*.07)/dy-.5
-    const x=((event.clientX-rect.left)/rect.width-.5)*width/(scale(y)*dx)+(g.cols-1)/2
-    if(x<-.6||x>g.cols-.4||y< -1||y>g.rows-.45)return null
-    const col=Math.max(0,Math.min(g.cols-1,Math.round(x)))
-    const p=g.pawns.find(p=>p.x===col && Math.abs(p.y-y-.32)<.55)
-    return {x:col,y:Math.max(0,Math.min(g.rows-1,Math.round(p?.y ?? y)))}
+    const x=Math.floor((event.clientX-rect.left)/rect.width*8.8-.4)
+    const y=Math.floor((event.clientY-rect.top)/rect.height*8.8-.4)
+    return x>=0 && x<8 && y>=0 && y<8 ? {x,y} : null
   }
   function ring(p,color,r){
     c.beginPath()
-    c.ellipse(X(p.x,p.y),Y(p.y),r*dx*scale(p.y),r*dy*.78,0,0,Math.PI*2)
+    c.ellipse(X(p.x,p.y),Y(p.y),r*dx,r*dy,0,0,Math.PI*2)
     c.strokeStyle=color
     c.lineWidth=dx*.065
     c.stroke()
@@ -135,12 +130,21 @@ export function display(canvas){
       c.setLineDash([])
       ring(aim,'#fff',.42)
     }
-    ring(q,'#fff4a6',.56)
+    ring(q,'#ffe684',.46)
     c.restore()
-    for(const p of [...g.pawns,q].sort((a,b)=>a.y-b.y)){
-      const size=dx*scale(p.y)*(p===q?1.06:.9)
-      if(p.y>g.rows-4 && p!==q)ring(p,'#ff384a',.46)
-      c.drawImage(p===q?queen:pawn,X(p.x,p.y)-size/2,Y(p.y)-size*1.19,size,size*4/3)
+    for(const p of [...g.pawns,q]){
+      const t=g.step?.pawn===p ? g.step.progress : 0
+      const lift=Math.sin(Math.PI*t)
+      const y=p.y+t
+      const size=dx*(p===q ? .75 : .74)*(1+lift*.1)
+      if(p.y===6 && p!==q)ring(p,'#bc4128',.44)
+      if(t){
+        c.fillStyle='#20180d44'
+        c.beginPath()
+        c.ellipse(X(p.x),Y(y)+dy*.29,dx*.29,dy*.09,0,0,Math.PI*2)
+        c.fill()
+      }
+      c.drawImage(p===q?queen:pawn,X(p.x)-size/2,Y(y)+dy*(.34-.14*lift)-size*1.19,size,size*4/3)
     }
     hits=hits.filter(h=>now-h.now<440)
     for(const h of hits){
