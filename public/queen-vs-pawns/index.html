@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/queen-vs-pawns/">
+<title>Queen vs Pawns · Waste My Time</title>
+<meta name="description" content="Defend the red line with one queen. Sweep through pawns, slow time and survive waves that double in size.">
+<link rel="icon" href="/clock.svg">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="game.css">
+<header><a class="brand" href="/">WASTE MY TIME<img src="/clock.svg" alt=".">FUN</a><span>Time wasted <time>00:00</time></span></header>
+<main>
+<section>
+<h1>Queen <i>vs</i> Pawns</h1>
+<p class="intro">One queen. Twice as many pawns each wave. Keep them off the red line.</p>
+<div class="stats"><div>Wave<b id="wave"></b></div><div>Pawns left<b id="count"></b></div><div>Score<b id="score"></b></div></div>
+<div class="actions"><button id="slow">Slow time <span>3s</span></button><button id="pause">Pause</button><button id="help">Rules</button></div>
+<p id="record"></p>
+</section>
+<div class="play">
+<canvas tabindex="0" aria-label="Move the queen with a tap or use arrow keys and Enter. Space slows time."></canvas>
+<div id="status" role="status"></div>
+</div>
+</main>
+<dialog><h2></h2><p id="message"></p><form method="dialog"><button id="primary"></button><button id="reset">New run</button></form></dialog>
+<script src="/time.js"></script>
+<script type="module" src="game.mjs"></script>
+</html>
